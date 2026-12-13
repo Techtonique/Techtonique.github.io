@@ -6,6 +6,7 @@
 <url><loc>/articles/rvflnet_cox.html</loc></url>
 <url><loc>/authors.html</loc></url>
 <url><loc>/index.html</loc></url>
+<url><loc>/news/index.html</loc></url>
 <url><loc>/reference/best_lambda.html</loc></url>
 <url><loc>/reference/coef.cv.rvflnet.html</loc></url>
 <url><loc>/reference/coef.rvflnet.html</loc></url>
@@ -31,6 +32,7 @@
 <url><loc>/reference/print.rvflnet.html</loc></url>
 <url><loc>/reference/residuals.cv.rvflnet.html</loc></url>
 <url><loc>/reference/residuals.rvflnet.html</loc></url>
+<url><loc>/reference/rvfl_effects.html</loc></url>
 <url><loc>/reference/rvflnet.html</loc></url>
 <url><loc>/reference/summary.cv.rvflnet.html</loc></url>
 <url><loc>/reference/summary.rvflnet.html</loc></url>

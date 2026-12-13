@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rvflnet</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.1.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.4.0</span>
       </span>
     </div>
 
@@ -41,6 +41,9 @@
       <a href="../articles/rvflnet_cox.html">RVFLnet model Cox</a>
     </li>
   </ul></li>
+<li>
+  <a href="../news/index.html">Changelog</a>
+</li>
       </ul><ul class="nav navbar-nav navbar-right"></ul></div><!--/.nav-collapse -->
   </div><!--/.container -->
 </div><!--/.navbar -->
@@ -67,7 +70,8 @@
 <span>  scale_vec <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  scale_input <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">activation</span>,</span>
-<span>  include_original <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  include_original <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  b <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,6 +105,10 @@
 
 <dt id="arg-include-original">include_original<a class="anchor" aria-label="anchor" href="#arg-include-original"></a></dt>
 <dd><p>logical, whether to include original features</p></dd>
+
+
+<dt id="arg-b">b<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
+<dd><p>optional hidden-layer bias vector (NULL = no bias)</p></dd>
 
 </dl></div>
     <div id="value">

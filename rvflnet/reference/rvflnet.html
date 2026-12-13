@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rvflnet</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.1.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.4.0</span>
       </span>
     </div>
 
@@ -41,6 +41,9 @@
       <a href="../articles/rvflnet_cox.html">RVFLnet model Cox</a>
     </li>
   </ul></li>
+<li>
+  <a href="../news/index.html">Changelog</a>
+</li>
       </ul><ul class="nav navbar-nav navbar-right"></ul></div><!--/.nav-collapse -->
   </div><!--/.container -->
 </div><!--/.navbar -->
@@ -71,7 +74,8 @@
 <span>  include_original <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  store_y <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="st">"binomial"</span>, <span class="st">"poisson"</span>, <span class="st">"multinomial"</span>, <span class="st">"cox"</span>, <span class="st">"mgaussian"</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  bias <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,7 +116,8 @@
 
 
 <dt id="arg-store-y">store_y<a class="anchor" aria-label="anchor" href="#arg-store-y"></a></dt>
-<dd><p>logical, whether to store y in model (for residuals, default FALSE)</p></dd>
+<dd><p>logical, whether to store the training x and y in the model so that
+fitted() and residuals() work (default FALSE)</p></dd>
 
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
@@ -122,6 +127,13 @@ For family = "cox", y must be a Surv object from the survival package.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional arguments passed to glmnet::glmnet</p></dd>
+
+
+<dt id="arg-bias">bias<a class="anchor" aria-label="anchor" href="#arg-bias"></a></dt>
+<dd><p>logical, whether to add a random bias to each hidden unit, i.e.
+g(scale(x) W + b) instead of g(scale(x) W) (default FALSE, the
+original behaviour). Without a bias every hidden unit is anchored at
+the data centre. Must be passed by name.</p></dd>
 
 </dl></div>
     <div id="value">

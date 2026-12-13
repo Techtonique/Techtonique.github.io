@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rvflnet</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.1.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.4.0</span>
       </span>
     </div>
 
@@ -41,6 +41,9 @@
       <a href="../articles/rvflnet_cox.html">RVFLnet model Cox</a>
     </li>
   </ul></li>
+<li>
+  <a href="../news/index.html">Changelog</a>
+</li>
       </ul><ul class="nav navbar-nav navbar-right"></ul></div><!--/.nav-collapse -->
   </div><!--/.container -->
 </div><!--/.navbar -->
@@ -60,7 +63,7 @@
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.rvfl_features</span><span class="op">(</span><span class="va">x</span>, <span class="va">W</span>, <span class="va">center</span>, <span class="va">scale_vec</span>, <span class="va">activation</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.rvfl_features</span><span class="op">(</span><span class="va">x</span>, <span class="va">W</span>, <span class="va">center</span>, <span class="va">scale_vec</span>, <span class="va">activation</span>, b <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -85,6 +88,10 @@
 
 <dt id="arg-activation">activation<a class="anchor" aria-label="anchor" href="#arg-activation"></a></dt>
 <dd><p>activation function name or custom function</p></dd>
+
+
+<dt id="arg-b">b<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
+<dd><p>optional hidden-layer bias vector of length ncol(W) (NULL = no bias)</p></dd>
 
 </dl></div>
     <div id="value">
