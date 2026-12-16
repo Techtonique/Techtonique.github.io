@@ -26,6 +26,36 @@
             <h2>API Documentation</h2>
                 <ul class="memberlist">
             <li>
+                    <a class="class" href="#CoxAgnosticSurvival">CoxAgnosticSurvival</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#CoxAgnosticSurvival.__init__">CoxAgnosticSurvival</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#CoxAgnosticSurvival.obj">obj</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#CoxAgnosticSurvival.max_iter">max_iter</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#CoxAgnosticSurvival.tol">tol</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#CoxAgnosticSurvival.step_size">step_size</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#CoxAgnosticSurvival.sample_weight_as">sample_weight_as</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CoxAgnosticSurvival.fit">fit</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CoxAgnosticSurvival.predict">predict</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#CoxPartialLikelihood">CoxPartialLikelihood</a>
                             <ul class="memberlist">
                         <li>
@@ -233,44 +263,686 @@
                     <h1 class="modulename">
 coxagnostic    </h1>
 
-                        <div class="docstring"><p>coxagnostic: model-agnostic Cox proportional hazards models, scikit-learn style.</p>
+                        <div class="docstring"><p>coxagnostic: Cox proportional hazards with any regressor, scikit-learn style.</p>
+
+<p>Main class: CoxAgnosticSurvival(obj=...), whose log relative hazard is
+obj.predict(X), fitted through the Cox partial likelihood.</p>
 </div>
 
                         <input id="mod-coxagnostic-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
 
                         <label class="view-source-button" for="mod-coxagnostic-view-source"><span>View Source</span></label>
 
-                        <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="sd">"""coxagnostic: model-agnostic Cox proportional hazards models, scikit-learn style."""</span>
+                        <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="sd">"""coxagnostic: Cox proportional hazards with any regressor, scikit-learn style.</span>
 </span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>    <span class="n">CoxSurvivalMixin</span><span class="p">,</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>    <span class="n">check_survival_target</span><span class="p">,</span>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>    <span class="n">concordance_index</span><span class="p">,</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>    <span class="n">estimate_breslow_baseline</span><span class="p">,</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>    <span class="n">make_survival_target</span><span class="p">,</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="p">)</span>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.boosting</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxBoostingSurvival</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.gp</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxGPSurvival</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.likelihood</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxPartialLikelihood</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.rvfl</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxRVFLSurvival</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.1.0"</span>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>    <span class="s2">"CoxPartialLikelihood"</span><span class="p">,</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>    <span class="s2">"CoxBoostingSurvival"</span><span class="p">,</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>    <span class="s2">"CoxRVFLSurvival"</span><span class="p">,</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>    <span class="s2">"CoxGPSurvival"</span><span class="p">,</span>
-</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a>    <span class="s2">"CoxSurvivalMixin"</span><span class="p">,</span>
-</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a>    <span class="s2">"make_survival_target"</span><span class="p">,</span>
-</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a>    <span class="s2">"check_survival_target"</span><span class="p">,</span>
-</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a>    <span class="s2">"estimate_breslow_baseline"</span><span class="p">,</span>
-</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a>    <span class="s2">"concordance_index"</span><span class="p">,</span>
-</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a><span class="p">]</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="sd">Main class: CoxAgnosticSurvival(obj=...), whose log relative hazard is</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">obj.predict(X), fitted through the Cox partial likelihood.</span>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">"""</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.agnostic</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxAgnosticSurvival</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>    <span class="n">CoxSurvivalMixin</span><span class="p">,</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>    <span class="n">check_survival_target</span><span class="p">,</span>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>    <span class="n">concordance_index</span><span class="p">,</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>    <span class="n">estimate_breslow_baseline</span><span class="p">,</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a>    <span class="n">make_survival_target</span><span class="p">,</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="p">)</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.boosting</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxBoostingSurvival</span>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.gp</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxGPSurvival</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.likelihood</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxPartialLikelihood</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.rvfl</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoxRVFLSurvival</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.2.0"</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a>    <span class="s2">"CoxAgnosticSurvival"</span><span class="p">,</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a>    <span class="s2">"CoxPartialLikelihood"</span><span class="p">,</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a>    <span class="s2">"CoxBoostingSurvival"</span><span class="p">,</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a>    <span class="s2">"CoxRVFLSurvival"</span><span class="p">,</span>
+</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a>    <span class="s2">"CoxGPSurvival"</span><span class="p">,</span>
+</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>    <span class="s2">"CoxSurvivalMixin"</span><span class="p">,</span>
+</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a>    <span class="s2">"make_survival_target"</span><span class="p">,</span>
+</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a>    <span class="s2">"check_survival_target"</span><span class="p">,</span>
+</span><span id="L-31"><a href="#L-31"><span class="linenos">31</span></a>    <span class="s2">"estimate_breslow_baseline"</span><span class="p">,</span>
+</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a>    <span class="s2">"concordance_index"</span><span class="p">,</span>
+</span><span id="L-33"><a href="#L-33"><span class="linenos">33</span></a><span class="p">]</span>
 </span></pre></div>
 
 
             </section>
+                <section id="CoxAgnosticSurvival">
+                            <input id="CoxAgnosticSurvival-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
+<div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">CoxAgnosticSurvival</span><wbr>(<span class="base"><a href="#CoxSurvivalMixin">coxagnostic.CoxSurvivalMixin</a></span>, <span class="base">sklearn.base.BaseEstimator</span>):
+
+                <label class="view-source-button" for="CoxAgnosticSurvival-view-source"><span>View Source</span></label>
+
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival"></a>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="CoxAgnosticSurvival-39"><a href="#CoxAgnosticSurvival-39"><span class="linenos"> 39</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CoxAgnosticSurvival</span><span class="p">(</span><span class="n">CoxSurvivalMixin</span><span class="p">,</span> <span class="n">BaseEstimator</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-40"><a href="#CoxAgnosticSurvival-40"><span class="linenos"> 40</span></a><span class="w">    </span><span class="sd">"""Cox proportional hazards model whose log relative hazard is obj.predict(X).</span>
+</span><span id="CoxAgnosticSurvival-41"><a href="#CoxAgnosticSurvival-41"><span class="linenos"> 41</span></a>
+</span><span id="CoxAgnosticSurvival-42"><a href="#CoxAgnosticSurvival-42"><span class="linenos"> 42</span></a><span class="sd">    h(t | x) = h_0(t) exp(f(x)),  f = obj.predict.</span>
+</span><span id="CoxAgnosticSurvival-43"><a href="#CoxAgnosticSurvival-43"><span class="linenos"> 43</span></a>
+</span><span id="CoxAgnosticSurvival-44"><a href="#CoxAgnosticSurvival-44"><span class="linenos"> 44</span></a><span class="sd">    The partial likelihood is maximised over the function class of `obj` by</span>
+</span><span id="CoxAgnosticSurvival-45"><a href="#CoxAgnosticSurvival-45"><span class="linenos"> 45</span></a><span class="sd">    iteratively reweighted least squares (local scoring). With gradient</span>
+</span><span id="CoxAgnosticSurvival-46"><a href="#CoxAgnosticSurvival-46"><span class="linenos"> 46</span></a><span class="sd">    g = d ell / d f and weights w = diag(-d^2 ell / d f^2), each iteration</span>
+</span><span id="CoxAgnosticSurvival-47"><a href="#CoxAgnosticSurvival-47"><span class="linenos"> 47</span></a><span class="sd">    refits a fresh clone of `obj` until f stops changing:</span>
+</span><span id="CoxAgnosticSurvival-48"><a href="#CoxAgnosticSurvival-48"><span class="linenos"> 48</span></a>
+</span><span id="CoxAgnosticSurvival-49"><a href="#CoxAgnosticSurvival-49"><span class="linenos"> 49</span></a><span class="sd">        obj.fit(X, f + eta * g / w, sample_weight=w / eta)</span>
+</span><span id="CoxAgnosticSurvival-50"><a href="#CoxAgnosticSurvival-50"><span class="linenos"> 50</span></a><span class="sd">        f = obj.predict(X)</span>
+</span><span id="CoxAgnosticSurvival-51"><a href="#CoxAgnosticSurvival-51"><span class="linenos"> 51</span></a>
+</span><span id="CoxAgnosticSurvival-52"><a href="#CoxAgnosticSurvival-52"><span class="linenos"> 52</span></a><span class="sd">    eta = step_size; eta = 1 is a diagonal Newton step. Scaling the weights</span>
+</span><span id="CoxAgnosticSurvival-53"><a href="#CoxAgnosticSurvival-53"><span class="linenos"> 53</span></a><span class="sd">    by 1 / eta leaves the fixed point unchanged. For penalised linear</span>
+</span><span id="CoxAgnosticSurvival-54"><a href="#CoxAgnosticSurvival-54"><span class="linenos"> 54</span></a><span class="sd">    smoothers the fixed point satisfies X^T g = penalty gradient, so</span>
+</span><span id="CoxAgnosticSurvival-55"><a href="#CoxAgnosticSurvival-55"><span class="linenos"> 55</span></a>
+</span><span id="CoxAgnosticSurvival-56"><a href="#CoxAgnosticSurvival-56"><span class="linenos"> 56</span></a><span class="sd">    - LinearRegression gives the Cox MLE,</span>
+</span><span id="CoxAgnosticSurvival-57"><a href="#CoxAgnosticSurvival-57"><span class="linenos"> 57</span></a><span class="sd">    - Ridge(alpha) gives ridge Cox (penalty alpha / 2 ||beta||^2),</span>
+</span><span id="CoxAgnosticSurvival-58"><a href="#CoxAgnosticSurvival-58"><span class="linenos"> 58</span></a><span class="sd">    - random features + Ridge gives RVFL Cox,</span>
+</span><span id="CoxAgnosticSurvival-59"><a href="#CoxAgnosticSurvival-59"><span class="linenos"> 59</span></a><span class="sd">    - KernelRidge(alpha, kernel) gives the posterior mode of a Gaussian</span>
+</span><span id="CoxAgnosticSurvival-60"><a href="#CoxAgnosticSurvival-60"><span class="linenos"> 60</span></a><span class="sd">      process Cox model with prior covariance K / alpha,</span>
+</span><span id="CoxAgnosticSurvival-61"><a href="#CoxAgnosticSurvival-61"><span class="linenos"> 61</span></a><span class="sd">    - GaussianProcessRegressor(kernel, optimizer=None) with</span>
+</span><span id="CoxAgnosticSurvival-62"><a href="#CoxAgnosticSurvival-62"><span class="linenos"> 62</span></a><span class="sd">      sample_weight_as="alpha" gives the same posterior mode with prior</span>
+</span><span id="CoxAgnosticSurvival-63"><a href="#CoxAgnosticSurvival-63"><span class="linenos"> 63</span></a><span class="sd">      covariance K, and predict(X, return_std=True) returns a Laplace</span>
+</span><span id="CoxAgnosticSurvival-64"><a href="#CoxAgnosticSurvival-64"><span class="linenos"> 64</span></a><span class="sd">      standard deviation (diagonal Hessian approximation).</span>
+</span><span id="CoxAgnosticSurvival-65"><a href="#CoxAgnosticSurvival-65"><span class="linenos"> 65</span></a>
+</span><span id="CoxAgnosticSurvival-66"><a href="#CoxAgnosticSurvival-66"><span class="linenos"> 66</span></a><span class="sd">    How the weights w reach obj, in order of priority:</span>
+</span><span id="CoxAgnosticSurvival-67"><a href="#CoxAgnosticSurvival-67"><span class="linenos"> 67</span></a>
+</span><span id="CoxAgnosticSurvival-68"><a href="#CoxAgnosticSurvival-68"><span class="linenos"> 68</span></a><span class="sd">    1. ``sample_weight_as`` is set: w is passed as per-sample noise</span>
+</span><span id="CoxAgnosticSurvival-69"><a href="#CoxAgnosticSurvival-69"><span class="linenos"> 69</span></a><span class="sd">       variances 1 / w through ``obj.set_params(**{sample_weight_as: 1 / w})``</span>
+</span><span id="CoxAgnosticSurvival-70"><a href="#CoxAgnosticSurvival-70"><span class="linenos"> 70</span></a><span class="sd">       (e.g. "alpha" for GaussianProcessRegressor);</span>
+</span><span id="CoxAgnosticSurvival-71"><a href="#CoxAgnosticSurvival-71"><span class="linenos"> 71</span></a><span class="sd">    2. ``obj.fit`` accepts ``sample_weight``: weighted refit (IRLS);</span>
+</span><span id="CoxAgnosticSurvival-72"><a href="#CoxAgnosticSurvival-72"><span class="linenos"> 72</span></a><span class="sd">    3. otherwise: unweighted target f + eta * g (then, for penalised</span>
+</span><span id="CoxAgnosticSurvival-73"><a href="#CoxAgnosticSurvival-73"><span class="linenos"> 73</span></a><span class="sd">       smoothers, the effective penalty is divided by step_size).</span>
+</span><span id="CoxAgnosticSurvival-74"><a href="#CoxAgnosticSurvival-74"><span class="linenos"> 74</span></a>
+</span><span id="CoxAgnosticSurvival-75"><a href="#CoxAgnosticSurvival-75"><span class="linenos"> 75</span></a><span class="sd">    For other regressors (trees, forests, boosting libraries) it is a</span>
+</span><span id="CoxAgnosticSurvival-76"><a href="#CoxAgnosticSurvival-76"><span class="linenos"> 76</span></a><span class="sd">    fixed-point scheme, and obj's own hyperparameters regularise f.</span>
+</span><span id="CoxAgnosticSurvival-77"><a href="#CoxAgnosticSurvival-77"><span class="linenos"> 77</span></a><span class="sd">    Convergence is not monotone in ell: a penalised smoother increases its</span>
+</span><span id="CoxAgnosticSurvival-78"><a href="#CoxAgnosticSurvival-78"><span class="linenos"> 78</span></a><span class="sd">    own penalised objective, which the wrapper does not know. It is fast</span>
+</span><span id="CoxAgnosticSurvival-79"><a href="#CoxAgnosticSurvival-79"><span class="linenos"> 79</span></a><span class="sd">    for strongly regularised obj and slower for flexible ones, because</span>
+</span><span id="CoxAgnosticSurvival-80"><a href="#CoxAgnosticSurvival-80"><span class="linenos"> 80</span></a><span class="sd">    the diagonal weights ignore risk-set coupling.</span>
+</span><span id="CoxAgnosticSurvival-81"><a href="#CoxAgnosticSurvival-81"><span class="linenos"> 81</span></a>
+</span><span id="CoxAgnosticSurvival-82"><a href="#CoxAgnosticSurvival-82"><span class="linenos"> 82</span></a><span class="sd">    Parameters</span>
+</span><span id="CoxAgnosticSurvival-83"><a href="#CoxAgnosticSurvival-83"><span class="linenos"> 83</span></a><span class="sd">    ----------</span>
+</span><span id="CoxAgnosticSurvival-84"><a href="#CoxAgnosticSurvival-84"><span class="linenos"> 84</span></a><span class="sd">    obj : regressor or Pipeline, default=None</span>
+</span><span id="CoxAgnosticSurvival-85"><a href="#CoxAgnosticSurvival-85"><span class="linenos"> 85</span></a><span class="sd">        Any object with ``fit(X, y[, sample_weight])`` and ``predict(X)``.</span>
+</span><span id="CoxAgnosticSurvival-86"><a href="#CoxAgnosticSurvival-86"><span class="linenos"> 86</span></a><span class="sd">        For a Pipeline, weights go to its last step. Defaults to</span>
+</span><span id="CoxAgnosticSurvival-87"><a href="#CoxAgnosticSurvival-87"><span class="linenos"> 87</span></a><span class="sd">        ``Ridge(alpha=1.0)``.</span>
+</span><span id="CoxAgnosticSurvival-88"><a href="#CoxAgnosticSurvival-88"><span class="linenos"> 88</span></a>
+</span><span id="CoxAgnosticSurvival-89"><a href="#CoxAgnosticSurvival-89"><span class="linenos"> 89</span></a><span class="sd">    max_iter : int, default=200</span>
+</span><span id="CoxAgnosticSurvival-90"><a href="#CoxAgnosticSurvival-90"><span class="linenos"> 90</span></a><span class="sd">        Maximum number of refits.</span>
+</span><span id="CoxAgnosticSurvival-91"><a href="#CoxAgnosticSurvival-91"><span class="linenos"> 91</span></a>
+</span><span id="CoxAgnosticSurvival-92"><a href="#CoxAgnosticSurvival-92"><span class="linenos"> 92</span></a><span class="sd">    tol : float, default=1e-8</span>
+</span><span id="CoxAgnosticSurvival-93"><a href="#CoxAgnosticSurvival-93"><span class="linenos"> 93</span></a><span class="sd">        Stop when the largest change in (centred) risk scores falls below</span>
+</span><span id="CoxAgnosticSurvival-94"><a href="#CoxAgnosticSurvival-94"><span class="linenos"> 94</span></a><span class="sd">        tol * (1 + max |f|).</span>
+</span><span id="CoxAgnosticSurvival-95"><a href="#CoxAgnosticSurvival-95"><span class="linenos"> 95</span></a>
+</span><span id="CoxAgnosticSurvival-96"><a href="#CoxAgnosticSurvival-96"><span class="linenos"> 96</span></a><span class="sd">    step_size : float, default=1.0</span>
+</span><span id="CoxAgnosticSurvival-97"><a href="#CoxAgnosticSurvival-97"><span class="linenos"> 97</span></a><span class="sd">        Damping eta in (0, 1]; decrease it if the iterations oscillate.</span>
+</span><span id="CoxAgnosticSurvival-98"><a href="#CoxAgnosticSurvival-98"><span class="linenos"> 98</span></a>
+</span><span id="CoxAgnosticSurvival-99"><a href="#CoxAgnosticSurvival-99"><span class="linenos"> 99</span></a><span class="sd">    sample_weight_as : str or None, default=None</span>
+</span><span id="CoxAgnosticSurvival-100"><a href="#CoxAgnosticSurvival-100"><span class="linenos">100</span></a><span class="sd">        Name of an obj parameter that takes per-sample noise variances, used</span>
+</span><span id="CoxAgnosticSurvival-101"><a href="#CoxAgnosticSurvival-101"><span class="linenos">101</span></a><span class="sd">        to pass the weights as 1 / w (e.g. "alpha" for</span>
+</span><span id="CoxAgnosticSurvival-102"><a href="#CoxAgnosticSurvival-102"><span class="linenos">102</span></a><span class="sd">        GaussianProcessRegressor, "gaussianprocessregressor__alpha" inside a</span>
+</span><span id="CoxAgnosticSurvival-103"><a href="#CoxAgnosticSurvival-103"><span class="linenos">103</span></a><span class="sd">        Pipeline). Takes priority over ``sample_weight``.</span>
+</span><span id="CoxAgnosticSurvival-104"><a href="#CoxAgnosticSurvival-104"><span class="linenos">104</span></a>
+</span><span id="CoxAgnosticSurvival-105"><a href="#CoxAgnosticSurvival-105"><span class="linenos">105</span></a><span class="sd">    Attributes</span>
+</span><span id="CoxAgnosticSurvival-106"><a href="#CoxAgnosticSurvival-106"><span class="linenos">106</span></a><span class="sd">    ----------</span>
+</span><span id="CoxAgnosticSurvival-107"><a href="#CoxAgnosticSurvival-107"><span class="linenos">107</span></a><span class="sd">    obj_ : fitted regressor from the last refit</span>
+</span><span id="CoxAgnosticSurvival-108"><a href="#CoxAgnosticSurvival-108"><span class="linenos">108</span></a>
+</span><span id="CoxAgnosticSurvival-109"><a href="#CoxAgnosticSurvival-109"><span class="linenos">109</span></a><span class="sd">    log_likelihood_ : list of float</span>
+</span><span id="CoxAgnosticSurvival-110"><a href="#CoxAgnosticSurvival-110"><span class="linenos">110</span></a><span class="sd">        Training log partial likelihood after each refit.</span>
+</span><span id="CoxAgnosticSurvival-111"><a href="#CoxAgnosticSurvival-111"><span class="linenos">111</span></a>
+</span><span id="CoxAgnosticSurvival-112"><a href="#CoxAgnosticSurvival-112"><span class="linenos">112</span></a><span class="sd">    n_iter_ : int</span>
+</span><span id="CoxAgnosticSurvival-113"><a href="#CoxAgnosticSurvival-113"><span class="linenos">113</span></a><span class="sd">        Number of refits performed.</span>
+</span><span id="CoxAgnosticSurvival-114"><a href="#CoxAgnosticSurvival-114"><span class="linenos">114</span></a>
+</span><span id="CoxAgnosticSurvival-115"><a href="#CoxAgnosticSurvival-115"><span class="linenos">115</span></a><span class="sd">    converged_ : bool</span>
+</span><span id="CoxAgnosticSurvival-116"><a href="#CoxAgnosticSurvival-116"><span class="linenos">116</span></a>
+</span><span id="CoxAgnosticSurvival-117"><a href="#CoxAgnosticSurvival-117"><span class="linenos">117</span></a><span class="sd">    weighting_ : {"noise_variance", "sample_weight", "none"}</span>
+</span><span id="CoxAgnosticSurvival-118"><a href="#CoxAgnosticSurvival-118"><span class="linenos">118</span></a><span class="sd">        How the weights w were passed to obj.</span>
+</span><span id="CoxAgnosticSurvival-119"><a href="#CoxAgnosticSurvival-119"><span class="linenos">119</span></a>
+</span><span id="CoxAgnosticSurvival-120"><a href="#CoxAgnosticSurvival-120"><span class="linenos">120</span></a><span class="sd">    uses_sample_weight_ : bool</span>
+</span><span id="CoxAgnosticSurvival-121"><a href="#CoxAgnosticSurvival-121"><span class="linenos">121</span></a><span class="sd">        Whether the weights w were passed to obj at all.</span>
+</span><span id="CoxAgnosticSurvival-122"><a href="#CoxAgnosticSurvival-122"><span class="linenos">122</span></a>
+</span><span id="CoxAgnosticSurvival-123"><a href="#CoxAgnosticSurvival-123"><span class="linenos">123</span></a><span class="sd">    event_times_, cumulative_baseline_hazard_, risk_score_shift_ :</span>
+</span><span id="CoxAgnosticSurvival-124"><a href="#CoxAgnosticSurvival-124"><span class="linenos">124</span></a><span class="sd">        Breslow baseline hazard (see `CoxSurvivalMixin`).</span>
+</span><span id="CoxAgnosticSurvival-125"><a href="#CoxAgnosticSurvival-125"><span class="linenos">125</span></a><span class="sd">    """</span>
+</span><span id="CoxAgnosticSurvival-126"><a href="#CoxAgnosticSurvival-126"><span class="linenos">126</span></a>
+</span><span id="CoxAgnosticSurvival-127"><a href="#CoxAgnosticSurvival-127"><span class="linenos">127</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-128"><a href="#CoxAgnosticSurvival-128"><span class="linenos">128</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-129"><a href="#CoxAgnosticSurvival-129"><span class="linenos">129</span></a>        <span class="n">obj</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-130"><a href="#CoxAgnosticSurvival-130"><span class="linenos">130</span></a>        <span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-131"><a href="#CoxAgnosticSurvival-131"><span class="linenos">131</span></a>        <span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-132"><a href="#CoxAgnosticSurvival-132"><span class="linenos">132</span></a>        <span class="n">step_size</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-133"><a href="#CoxAgnosticSurvival-133"><span class="linenos">133</span></a>        <span class="n">sample_weight_as</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-134"><a href="#CoxAgnosticSurvival-134"><span class="linenos">134</span></a>    <span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-135"><a href="#CoxAgnosticSurvival-135"><span class="linenos">135</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="n">obj</span>
+</span><span id="CoxAgnosticSurvival-136"><a href="#CoxAgnosticSurvival-136"><span class="linenos">136</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">=</span> <span class="n">max_iter</span>
+</span><span id="CoxAgnosticSurvival-137"><a href="#CoxAgnosticSurvival-137"><span class="linenos">137</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>
+</span><span id="CoxAgnosticSurvival-138"><a href="#CoxAgnosticSurvival-138"><span class="linenos">138</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">=</span> <span class="n">step_size</span>
+</span><span id="CoxAgnosticSurvival-139"><a href="#CoxAgnosticSurvival-139"><span class="linenos">139</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span> <span class="o">=</span> <span class="n">sample_weight_as</span>
+</span><span id="CoxAgnosticSurvival-140"><a href="#CoxAgnosticSurvival-140"><span class="linenos">140</span></a>
+</span><span id="CoxAgnosticSurvival-141"><a href="#CoxAgnosticSurvival-141"><span class="linenos">141</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-142"><a href="#CoxAgnosticSurvival-142"><span class="linenos">142</span></a><span class="w">        </span><span class="sd">"""Iterate refits of obj until the risk scores stop changing.</span>
+</span><span id="CoxAgnosticSurvival-143"><a href="#CoxAgnosticSurvival-143"><span class="linenos">143</span></a>
+</span><span id="CoxAgnosticSurvival-144"><a href="#CoxAgnosticSurvival-144"><span class="linenos">144</span></a><span class="sd">        Parameters</span>
+</span><span id="CoxAgnosticSurvival-145"><a href="#CoxAgnosticSurvival-145"><span class="linenos">145</span></a><span class="sd">        ----------</span>
+</span><span id="CoxAgnosticSurvival-146"><a href="#CoxAgnosticSurvival-146"><span class="linenos">146</span></a><span class="sd">        X : array-like of shape (n_samples, n_features)</span>
+</span><span id="CoxAgnosticSurvival-147"><a href="#CoxAgnosticSurvival-147"><span class="linenos">147</span></a>
+</span><span id="CoxAgnosticSurvival-148"><a href="#CoxAgnosticSurvival-148"><span class="linenos">148</span></a><span class="sd">        y : structured array (event, time) or array of shape (n_samples, 2)</span>
+</span><span id="CoxAgnosticSurvival-149"><a href="#CoxAgnosticSurvival-149"><span class="linenos">149</span></a><span class="sd">            with columns (time, event).</span>
+</span><span id="CoxAgnosticSurvival-150"><a href="#CoxAgnosticSurvival-150"><span class="linenos">150</span></a>
+</span><span id="CoxAgnosticSurvival-151"><a href="#CoxAgnosticSurvival-151"><span class="linenos">151</span></a><span class="sd">        **kwargs : additional parameters passed to ``obj.fit`` at every</span>
+</span><span id="CoxAgnosticSurvival-152"><a href="#CoxAgnosticSurvival-152"><span class="linenos">152</span></a><span class="sd">            refit (``sample_weight`` excepted: the weights are set by the</span>
+</span><span id="CoxAgnosticSurvival-153"><a href="#CoxAgnosticSurvival-153"><span class="linenos">153</span></a><span class="sd">            Cox likelihood).</span>
+</span><span id="CoxAgnosticSurvival-154"><a href="#CoxAgnosticSurvival-154"><span class="linenos">154</span></a>
+</span><span id="CoxAgnosticSurvival-155"><a href="#CoxAgnosticSurvival-155"><span class="linenos">155</span></a><span class="sd">        Returns</span>
+</span><span id="CoxAgnosticSurvival-156"><a href="#CoxAgnosticSurvival-156"><span class="linenos">156</span></a><span class="sd">        -------</span>
+</span><span id="CoxAgnosticSurvival-157"><a href="#CoxAgnosticSurvival-157"><span class="linenos">157</span></a><span class="sd">        self : object</span>
+</span><span id="CoxAgnosticSurvival-158"><a href="#CoxAgnosticSurvival-158"><span class="linenos">158</span></a><span class="sd">        """</span>
+</span><span id="CoxAgnosticSurvival-159"><a href="#CoxAgnosticSurvival-159"><span class="linenos">159</span></a>        <span class="k">if</span> <span class="s2">"sample_weight"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-160"><a href="#CoxAgnosticSurvival-160"><span class="linenos">160</span></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-161"><a href="#CoxAgnosticSurvival-161"><span class="linenos">161</span></a>                <span class="s2">"sample_weight is set by the Cox likelihood and cannot be passed"</span>
+</span><span id="CoxAgnosticSurvival-162"><a href="#CoxAgnosticSurvival-162"><span class="linenos">162</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-163"><a href="#CoxAgnosticSurvival-163"><span class="linenos">163</span></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">check_array</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-164"><a href="#CoxAgnosticSurvival-164"><span class="linenos">164</span></a>        <span class="n">time</span><span class="p">,</span> <span class="n">event</span> <span class="o">=</span> <span class="n">check_survival_target</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-165"><a href="#CoxAgnosticSurvival-165"><span class="linenos">165</span></a>        <span class="n">regressor_template</span> <span class="o">=</span> <span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj</span>
+</span><span id="CoxAgnosticSurvival-166"><a href="#CoxAgnosticSurvival-166"><span class="linenos">166</span></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-167"><a href="#CoxAgnosticSurvival-167"><span class="linenos">167</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"noise_variance"</span>
+</span><span id="CoxAgnosticSurvival-168"><a href="#CoxAgnosticSurvival-168"><span class="linenos">168</span></a>        <span class="k">elif</span> <span class="n">_accepts_sample_weight</span><span class="p">(</span><span class="n">regressor_template</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-169"><a href="#CoxAgnosticSurvival-169"><span class="linenos">169</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"sample_weight"</span>
+</span><span id="CoxAgnosticSurvival-170"><a href="#CoxAgnosticSurvival-170"><span class="linenos">170</span></a>        <span class="k">else</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-171"><a href="#CoxAgnosticSurvival-171"><span class="linenos">171</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"none"</span>
+</span><span id="CoxAgnosticSurvival-172"><a href="#CoxAgnosticSurvival-172"><span class="linenos">172</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">uses_sample_weight_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">!=</span> <span class="s2">"none"</span>
+</span><span id="CoxAgnosticSurvival-173"><a href="#CoxAgnosticSurvival-173"><span class="linenos">173</span></a>        <span class="n">likelihood</span> <span class="o">=</span> <span class="n">CoxPartialLikelihood</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-174"><a href="#CoxAgnosticSurvival-174"><span class="linenos">174</span></a>
+</span><span id="CoxAgnosticSurvival-175"><a href="#CoxAgnosticSurvival-175"><span class="linenos">175</span></a>        <span class="n">risk_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># start from the null model</span>
+</span><span id="CoxAgnosticSurvival-176"><a href="#CoxAgnosticSurvival-176"><span class="linenos">176</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">False</span>
+</span><span id="CoxAgnosticSurvival-177"><a href="#CoxAgnosticSurvival-177"><span class="linenos">177</span></a>        <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-178"><a href="#CoxAgnosticSurvival-178"><span class="linenos">178</span></a>            <span class="n">gradient</span> <span class="o">=</span> <span class="n">likelihood</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-179"><a href="#CoxAgnosticSurvival-179"><span class="linenos">179</span></a>            <span class="n">regressor</span> <span class="o">=</span> <span class="n">clone</span><span class="p">(</span><span class="n">regressor_template</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-180"><a href="#CoxAgnosticSurvival-180"><span class="linenos">180</span></a>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_sample_weight_</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-181"><a href="#CoxAgnosticSurvival-181"><span class="linenos">181</span></a>                <span class="n">weights</span> <span class="o">=</span> <span class="n">likelihood</span><span class="o">.</span><span class="n">negative_hessian_diagonal</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-182"><a href="#CoxAgnosticSurvival-182"><span class="linenos">182</span></a>                <span class="n">is_informative</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">&gt;</span> <span class="mf">1e-12</span>
+</span><span id="CoxAgnosticSurvival-183"><a href="#CoxAgnosticSurvival-183"><span class="linenos">183</span></a>                <span class="c1"># diagonal Newton offset g / w (0 where w = 0, where g = 0 too)</span>
+</span><span id="CoxAgnosticSurvival-184"><a href="#CoxAgnosticSurvival-184"><span class="linenos">184</span></a>                <span class="n">working_offset</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-185"><a href="#CoxAgnosticSurvival-185"><span class="linenos">185</span></a>                    <span class="n">is_informative</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-186"><a href="#CoxAgnosticSurvival-186"><span class="linenos">186</span></a>                    <span class="n">gradient</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_informative</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+</span><span id="CoxAgnosticSurvival-187"><a href="#CoxAgnosticSurvival-187"><span class="linenos">187</span></a>                    <span class="mf">0.0</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-188"><a href="#CoxAgnosticSurvival-188"><span class="linenos">188</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-189"><a href="#CoxAgnosticSurvival-189"><span class="linenos">189</span></a>                <span class="c1"># target f + eta * g / w with weights w / eta: same fixed point for any eta</span>
+</span><span id="CoxAgnosticSurvival-190"><a href="#CoxAgnosticSurvival-190"><span class="linenos">190</span></a>                <span class="n">sample_weight</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span>
+</span><span id="CoxAgnosticSurvival-191"><a href="#CoxAgnosticSurvival-191"><span class="linenos">191</span></a>                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">==</span> <span class="s2">"noise_variance"</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-192"><a href="#CoxAgnosticSurvival-192"><span class="linenos">192</span></a>                    <span class="c1"># w as noise variances 1 / w; uninformative points get huge noise</span>
+</span><span id="CoxAgnosticSurvival-193"><a href="#CoxAgnosticSurvival-193"><span class="linenos">193</span></a>                    <span class="n">regressor</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-194"><a href="#CoxAgnosticSurvival-194"><span class="linenos">194</span></a>                        <span class="o">**</span><span class="p">{</span>
+</span><span id="CoxAgnosticSurvival-195"><a href="#CoxAgnosticSurvival-195"><span class="linenos">195</span></a>                            <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span><span class="p">:</span> <span class="mf">1.0</span>
+</span><span id="CoxAgnosticSurvival-196"><a href="#CoxAgnosticSurvival-196"><span class="linenos">196</span></a>                            <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">sample_weight</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-197"><a href="#CoxAgnosticSurvival-197"><span class="linenos">197</span></a>                        <span class="p">}</span>
+</span><span id="CoxAgnosticSurvival-198"><a href="#CoxAgnosticSurvival-198"><span class="linenos">198</span></a>                    <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-199"><a href="#CoxAgnosticSurvival-199"><span class="linenos">199</span></a>                    <span class="n">sample_weight</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="CoxAgnosticSurvival-200"><a href="#CoxAgnosticSurvival-200"><span class="linenos">200</span></a>            <span class="k">else</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-201"><a href="#CoxAgnosticSurvival-201"><span class="linenos">201</span></a>                <span class="n">working_offset</span><span class="p">,</span> <span class="n">sample_weight</span> <span class="o">=</span> <span class="n">gradient</span><span class="p">,</span> <span class="kc">None</span>
+</span><span id="CoxAgnosticSurvival-202"><a href="#CoxAgnosticSurvival-202"><span class="linenos">202</span></a>
+</span><span id="CoxAgnosticSurvival-203"><a href="#CoxAgnosticSurvival-203"><span class="linenos">203</span></a>            <span class="n">_fit_regressor</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-204"><a href="#CoxAgnosticSurvival-204"><span class="linenos">204</span></a>                <span class="n">regressor</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-205"><a href="#CoxAgnosticSurvival-205"><span class="linenos">205</span></a>                <span class="n">X</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-206"><a href="#CoxAgnosticSurvival-206"><span class="linenos">206</span></a>                <span class="n">risk_scores</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">*</span> <span class="n">working_offset</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-207"><a href="#CoxAgnosticSurvival-207"><span class="linenos">207</span></a>                <span class="n">sample_weight</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-208"><a href="#CoxAgnosticSurvival-208"><span class="linenos">208</span></a>                <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-209"><a href="#CoxAgnosticSurvival-209"><span class="linenos">209</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-210"><a href="#CoxAgnosticSurvival-210"><span class="linenos">210</span></a>            <span class="n">new_risk_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-211"><a href="#CoxAgnosticSurvival-211"><span class="linenos">211</span></a>                <span class="n">regressor</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
+</span><span id="CoxAgnosticSurvival-212"><a href="#CoxAgnosticSurvival-212"><span class="linenos">212</span></a>            <span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</span><span id="CoxAgnosticSurvival-213"><a href="#CoxAgnosticSurvival-213"><span class="linenos">213</span></a>            <span class="c1"># f is identified up to a constant: compare centred scores</span>
+</span><span id="CoxAgnosticSurvival-214"><a href="#CoxAgnosticSurvival-214"><span class="linenos">214</span></a>            <span class="n">change</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-215"><a href="#CoxAgnosticSurvival-215"><span class="linenos">215</span></a>                <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-216"><a href="#CoxAgnosticSurvival-216"><span class="linenos">216</span></a>                    <span class="p">(</span><span class="n">new_risk_scores</span> <span class="o">-</span> <span class="n">new_risk_scores</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</span><span id="CoxAgnosticSurvival-217"><a href="#CoxAgnosticSurvival-217"><span class="linenos">217</span></a>                    <span class="o">-</span> <span class="p">(</span><span class="n">risk_scores</span> <span class="o">-</span> <span class="n">risk_scores</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</span><span id="CoxAgnosticSurvival-218"><a href="#CoxAgnosticSurvival-218"><span class="linenos">218</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-219"><a href="#CoxAgnosticSurvival-219"><span class="linenos">219</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-220"><a href="#CoxAgnosticSurvival-220"><span class="linenos">220</span></a>            <span class="n">risk_scores</span> <span class="o">=</span> <span class="n">new_risk_scores</span>
+</span><span id="CoxAgnosticSurvival-221"><a href="#CoxAgnosticSurvival-221"><span class="linenos">221</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">likelihood</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">))</span>
+</span><span id="CoxAgnosticSurvival-222"><a href="#CoxAgnosticSurvival-222"><span class="linenos">222</span></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]):</span>
+</span><span id="CoxAgnosticSurvival-223"><a href="#CoxAgnosticSurvival-223"><span class="linenos">223</span></a>                <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-224"><a href="#CoxAgnosticSurvival-224"><span class="linenos">224</span></a>                    <span class="s2">"risk scores diverged: decrease step_size"</span>
+</span><span id="CoxAgnosticSurvival-225"><a href="#CoxAgnosticSurvival-225"><span class="linenos">225</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-226"><a href="#CoxAgnosticSurvival-226"><span class="linenos">226</span></a>            <span class="k">if</span> <span class="n">change</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">))):</span>
+</span><span id="CoxAgnosticSurvival-227"><a href="#CoxAgnosticSurvival-227"><span class="linenos">227</span></a>                <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="CoxAgnosticSurvival-228"><a href="#CoxAgnosticSurvival-228"><span class="linenos">228</span></a>                <span class="k">break</span>
+</span><span id="CoxAgnosticSurvival-229"><a href="#CoxAgnosticSurvival-229"><span class="linenos">229</span></a>
+</span><span id="CoxAgnosticSurvival-230"><a href="#CoxAgnosticSurvival-230"><span class="linenos">230</span></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-231"><a href="#CoxAgnosticSurvival-231"><span class="linenos">231</span></a>            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival-232"><a href="#CoxAgnosticSurvival-232"><span class="linenos">232</span></a>                <span class="sa">f</span><span class="s2">"no convergence after </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="si">}</span><span class="s2"> refits; increase max_iter, "</span>
+</span><span id="CoxAgnosticSurvival-233"><a href="#CoxAgnosticSurvival-233"><span class="linenos">233</span></a>                <span class="s2">"regularise obj, or decrease step_size"</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-234"><a href="#CoxAgnosticSurvival-234"><span class="linenos">234</span></a>                <span class="n">ConvergenceWarning</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival-235"><a href="#CoxAgnosticSurvival-235"><span class="linenos">235</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-236"><a href="#CoxAgnosticSurvival-236"><span class="linenos">236</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_</span> <span class="o">=</span> <span class="n">regressor</span>
+</span><span id="CoxAgnosticSurvival-237"><a href="#CoxAgnosticSurvival-237"><span class="linenos">237</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">n_iter_</span> <span class="o">=</span> <span class="n">iteration</span>
+</span><span id="CoxAgnosticSurvival-238"><a href="#CoxAgnosticSurvival-238"><span class="linenos">238</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">n_features_in_</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="CoxAgnosticSurvival-239"><a href="#CoxAgnosticSurvival-239"><span class="linenos">239</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_baseline_hazard</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="p">,</span> <span class="n">risk_scores</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-240"><a href="#CoxAgnosticSurvival-240"><span class="linenos">240</span></a>
+</span><span id="CoxAgnosticSurvival-241"><a href="#CoxAgnosticSurvival-241"><span class="linenos">241</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival-242"><a href="#CoxAgnosticSurvival-242"><span class="linenos">242</span></a><span class="w">        </span><span class="sd">"""Predicted log relative hazards obj_.predict(X).</span>
+</span><span id="CoxAgnosticSurvival-243"><a href="#CoxAgnosticSurvival-243"><span class="linenos">243</span></a>
+</span><span id="CoxAgnosticSurvival-244"><a href="#CoxAgnosticSurvival-244"><span class="linenos">244</span></a><span class="sd">        Parameters</span>
+</span><span id="CoxAgnosticSurvival-245"><a href="#CoxAgnosticSurvival-245"><span class="linenos">245</span></a><span class="sd">        ----------</span>
+</span><span id="CoxAgnosticSurvival-246"><a href="#CoxAgnosticSurvival-246"><span class="linenos">246</span></a><span class="sd">        X : array-like of shape (n_samples, n_features)</span>
+</span><span id="CoxAgnosticSurvival-247"><a href="#CoxAgnosticSurvival-247"><span class="linenos">247</span></a>
+</span><span id="CoxAgnosticSurvival-248"><a href="#CoxAgnosticSurvival-248"><span class="linenos">248</span></a><span class="sd">        **kwargs : additional parameters passed to ``obj_.predict``, e.g.</span>
+</span><span id="CoxAgnosticSurvival-249"><a href="#CoxAgnosticSurvival-249"><span class="linenos">249</span></a><span class="sd">            ``return_std=True`` for BayesianRidge, ARDRegression,</span>
+</span><span id="CoxAgnosticSurvival-250"><a href="#CoxAgnosticSurvival-250"><span class="linenos">250</span></a><span class="sd">            GaussianProcessRegressor or nnetsauce's CustomRegressor.</span>
+</span><span id="CoxAgnosticSurvival-251"><a href="#CoxAgnosticSurvival-251"><span class="linenos">251</span></a>
+</span><span id="CoxAgnosticSurvival-252"><a href="#CoxAgnosticSurvival-252"><span class="linenos">252</span></a><span class="sd">        Returns</span>
+</span><span id="CoxAgnosticSurvival-253"><a href="#CoxAgnosticSurvival-253"><span class="linenos">253</span></a><span class="sd">        -------</span>
+</span><span id="CoxAgnosticSurvival-254"><a href="#CoxAgnosticSurvival-254"><span class="linenos">254</span></a><span class="sd">        risk_scores : ndarray of shape (n_samples,)</span>
+</span><span id="CoxAgnosticSurvival-255"><a href="#CoxAgnosticSurvival-255"><span class="linenos">255</span></a><span class="sd">            Without kwargs.</span>
+</span><span id="CoxAgnosticSurvival-256"><a href="#CoxAgnosticSurvival-256"><span class="linenos">256</span></a>
+</span><span id="CoxAgnosticSurvival-257"><a href="#CoxAgnosticSurvival-257"><span class="linenos">257</span></a><span class="sd">        prediction : whatever ``obj_.predict(X, **kwargs)`` returns</span>
+</span><span id="CoxAgnosticSurvival-258"><a href="#CoxAgnosticSurvival-258"><span class="linenos">258</span></a><span class="sd">            With kwargs, e.g. a tuple (mean, std); all on the log relative</span>
+</span><span id="CoxAgnosticSurvival-259"><a href="#CoxAgnosticSurvival-259"><span class="linenos">259</span></a><span class="sd">            hazard scale. The std is obj's own uncertainty for its last</span>
+</span><span id="CoxAgnosticSurvival-260"><a href="#CoxAgnosticSurvival-260"><span class="linenos">260</span></a><span class="sd">            weighted fit: a Laplace standard deviation (diagonal Hessian)</span>
+</span><span id="CoxAgnosticSurvival-261"><a href="#CoxAgnosticSurvival-261"><span class="linenos">261</span></a><span class="sd">            when the weights are exact precisions, as with</span>
+</span><span id="CoxAgnosticSurvival-262"><a href="#CoxAgnosticSurvival-262"><span class="linenos">262</span></a><span class="sd">            GaussianProcessRegressor and sample_weight_as="alpha".</span>
+</span><span id="CoxAgnosticSurvival-263"><a href="#CoxAgnosticSurvival-263"><span class="linenos">263</span></a><span class="sd">        """</span>
+</span><span id="CoxAgnosticSurvival-264"><a href="#CoxAgnosticSurvival-264"><span class="linenos">264</span></a>        <span class="n">check_is_fitted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"obj_"</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-265"><a href="#CoxAgnosticSurvival-265"><span class="linenos">265</span></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">check_array</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-266"><a href="#CoxAgnosticSurvival-266"><span class="linenos">266</span></a>        <span class="k">if</span> <span class="n">kwargs</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival-267"><a href="#CoxAgnosticSurvival-267"><span class="linenos">267</span></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival-268"><a href="#CoxAgnosticSurvival-268"><span class="linenos">268</span></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</span></pre></div>
+
+
+            <div class="docstring"><p>Cox proportional hazards model whose log relative hazard is obj.predict(X).</p>
+
+<p>h(t | x) = h_0(t) exp(f(x)),  f = obj.predict.</p>
+
+<p>The partial likelihood is maximised over the function class of <code><a href="#CoxAgnosticSurvival.obj">obj</a></code> by
+iteratively reweighted least squares (local scoring). With gradient
+g = d ell / d f and weights w = diag(-d^2 ell / d f^2), each iteration
+refits a fresh clone of <code><a href="#CoxAgnosticSurvival.obj">obj</a></code> until f stops changing:</p>
+
+<pre><code>obj.fit(X, f + eta * g / w, sample_weight=w / eta)
+f = obj.predict(X)
+</code></pre>
+
+<p>eta = step_size; eta = 1 is a diagonal Newton step. Scaling the weights
+by 1 / eta leaves the fixed point unchanged. For penalised linear
+smoothers the fixed point satisfies X^T g = penalty gradient, so</p>
+
+<ul>
+<li>LinearRegression gives the Cox MLE,</li>
+<li>Ridge(alpha) gives ridge Cox (penalty alpha / 2 ||beta||^2),</li>
+<li>random features + Ridge gives RVFL Cox,</li>
+<li>KernelRidge(alpha, kernel) gives the posterior mode of a Gaussian
+process Cox model with prior covariance K / alpha,</li>
+<li>GaussianProcessRegressor(kernel, optimizer=None) with
+sample_weight_as="alpha" gives the same posterior mode with prior
+covariance K, and predict(X, return_std=True) returns a Laplace
+standard deviation (diagonal Hessian approximation).</li>
+</ul>
+
+<p>How the weights w reach obj, in order of priority:</p>
+
+<ol>
+<li><code><a href="#CoxAgnosticSurvival.sample_weight_as">sample_weight_as</a></code> is set: w is passed as per-sample noise
+variances 1 / w through <code>obj.set_params(**{sample_weight_as: 1 / w})</code>
+(e.g. "alpha" for GaussianProcessRegressor);</li>
+<li><code>obj.fit</code> accepts <code>sample_weight</code>: weighted refit (IRLS);</li>
+<li>otherwise: unweighted target f + eta * g (then, for penalised
+smoothers, the effective penalty is divided by step_size).</li>
+</ol>
+
+<p>For other regressors (trees, forests, boosting libraries) it is a
+fixed-point scheme, and obj's own hyperparameters regularise f.
+Convergence is not monotone in ell: a penalised smoother increases its
+own penalised objective, which the wrapper does not know. It is fast
+for strongly regularised obj and slower for flexible ones, because
+the diagonal weights ignore risk-set coupling.</p>
+
+<h2 id="parameters">Parameters</h2>
+
+<p>obj : regressor or Pipeline, default=None
+    Any object with <code>fit(X, y[, sample_weight])</code> and <code>predict(X)</code>.
+    For a Pipeline, weights go to its last step. Defaults to
+    <code>Ridge(alpha=1.0)</code>.</p>
+
+<p>max_iter : int, default=200
+    Maximum number of refits.</p>
+
+<p>tol : float, default=1e-8
+    Stop when the largest change in (centred) risk scores falls below
+    tol * (1 + max |f|).</p>
+
+<p>step_size : float, default=1.0
+    Damping eta in (0, 1]; decrease it if the iterations oscillate.</p>
+
+<p>sample_weight_as : str or None, default=None
+    Name of an obj parameter that takes per-sample noise variances, used
+    to pass the weights as 1 / w (e.g. "alpha" for
+    GaussianProcessRegressor, "gaussianprocessregressor__alpha" inside a
+    Pipeline). Takes priority over <code>sample_weight</code>.</p>
+
+<h2 id="attributes">Attributes</h2>
+
+<p>obj_ : fitted regressor from the last refit</p>
+
+<p>log_likelihood_ : list of float
+    Training log partial likelihood after each refit.</p>
+
+<p>n_iter_ : int
+    Number of refits performed.</p>
+
+<p>converged_ : bool</p>
+
+<p>weighting_ : {"noise_variance", "sample_weight", "none"}
+    How the weights w were passed to obj.</p>
+
+<p>uses_sample_weight_ : bool
+    Whether the weights w were passed to obj at all.</p>
+
+<p>event_times_, cumulative_baseline_hazard_, risk_score_shift_ :
+    Breslow baseline hazard (see <code><a href="#CoxSurvivalMixin">CoxSurvivalMixin</a></code>).</p>
+</div>
+
+
+                            <div id="CoxAgnosticSurvival.__init__" class="classattr">
+                                        <input id="CoxAgnosticSurvival.__init__-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
+<div class="attr function">
+            
+        <span class="name">CoxAgnosticSurvival</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">obj</span><span class="o">=</span><span class="kc">None</span>,</span><span class="param">	<span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span>,</span><span class="param">	<span class="n">tol</span><span class="o">=</span><span class="mf">1e-08</span>,</span><span class="param">	<span class="n">step_size</span><span class="o">=</span><span class="mf">1.0</span>,</span><span class="param">	<span class="n">sample_weight_as</span><span class="o">=</span><span class="kc">None</span></span>)</span>
+
+                <label class="view-source-button" for="CoxAgnosticSurvival.__init__-view-source"><span>View Source</span></label>
+
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.__init__"></a>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="CoxAgnosticSurvival.__init__-127"><a href="#CoxAgnosticSurvival.__init__-127"><span class="linenos">127</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.__init__-128"><a href="#CoxAgnosticSurvival.__init__-128"><span class="linenos">128</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-129"><a href="#CoxAgnosticSurvival.__init__-129"><span class="linenos">129</span></a>        <span class="n">obj</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-130"><a href="#CoxAgnosticSurvival.__init__-130"><span class="linenos">130</span></a>        <span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-131"><a href="#CoxAgnosticSurvival.__init__-131"><span class="linenos">131</span></a>        <span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-132"><a href="#CoxAgnosticSurvival.__init__-132"><span class="linenos">132</span></a>        <span class="n">step_size</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-133"><a href="#CoxAgnosticSurvival.__init__-133"><span class="linenos">133</span></a>        <span class="n">sample_weight_as</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.__init__-134"><a href="#CoxAgnosticSurvival.__init__-134"><span class="linenos">134</span></a>    <span class="p">):</span>
+</span><span id="CoxAgnosticSurvival.__init__-135"><a href="#CoxAgnosticSurvival.__init__-135"><span class="linenos">135</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="n">obj</span>
+</span><span id="CoxAgnosticSurvival.__init__-136"><a href="#CoxAgnosticSurvival.__init__-136"><span class="linenos">136</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">=</span> <span class="n">max_iter</span>
+</span><span id="CoxAgnosticSurvival.__init__-137"><a href="#CoxAgnosticSurvival.__init__-137"><span class="linenos">137</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>
+</span><span id="CoxAgnosticSurvival.__init__-138"><a href="#CoxAgnosticSurvival.__init__-138"><span class="linenos">138</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">=</span> <span class="n">step_size</span>
+</span><span id="CoxAgnosticSurvival.__init__-139"><a href="#CoxAgnosticSurvival.__init__-139"><span class="linenos">139</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span> <span class="o">=</span> <span class="n">sample_weight_as</span>
+</span></pre></div>
+
+
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.obj" class="classattr">
+                                <div class="attr variable">
+            <span class="name">obj</span>
+
+        
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.obj"></a>
+    
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.max_iter" class="classattr">
+                                <div class="attr variable">
+            <span class="name">max_iter</span>
+
+        
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.max_iter"></a>
+    
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.tol" class="classattr">
+                                <div class="attr variable">
+            <span class="name">tol</span>
+
+        
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.tol"></a>
+    
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.step_size" class="classattr">
+                                <div class="attr variable">
+            <span class="name">step_size</span>
+
+        
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.step_size"></a>
+    
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.sample_weight_as" class="classattr">
+                                <div class="attr variable">
+            <span class="name">sample_weight_as</span>
+
+        
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.sample_weight_as"></a>
+    
+    
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.fit" class="classattr">
+                                        <input id="CoxAgnosticSurvival.fit-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
+<div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">fit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">X</span>, </span><span class="param"><span class="n">y</span>, </span><span class="param"><span class="o">**</span><span class="n">kwargs</span></span><span class="return-annotation">):</span></span>
+
+                <label class="view-source-button" for="CoxAgnosticSurvival.fit-view-source"><span>View Source</span></label>
+
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.fit"></a>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="CoxAgnosticSurvival.fit-141"><a href="#CoxAgnosticSurvival.fit-141"><span class="linenos">141</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival.fit-142"><a href="#CoxAgnosticSurvival.fit-142"><span class="linenos">142</span></a><span class="w">        </span><span class="sd">"""Iterate refits of obj until the risk scores stop changing.</span>
+</span><span id="CoxAgnosticSurvival.fit-143"><a href="#CoxAgnosticSurvival.fit-143"><span class="linenos">143</span></a>
+</span><span id="CoxAgnosticSurvival.fit-144"><a href="#CoxAgnosticSurvival.fit-144"><span class="linenos">144</span></a><span class="sd">        Parameters</span>
+</span><span id="CoxAgnosticSurvival.fit-145"><a href="#CoxAgnosticSurvival.fit-145"><span class="linenos">145</span></a><span class="sd">        ----------</span>
+</span><span id="CoxAgnosticSurvival.fit-146"><a href="#CoxAgnosticSurvival.fit-146"><span class="linenos">146</span></a><span class="sd">        X : array-like of shape (n_samples, n_features)</span>
+</span><span id="CoxAgnosticSurvival.fit-147"><a href="#CoxAgnosticSurvival.fit-147"><span class="linenos">147</span></a>
+</span><span id="CoxAgnosticSurvival.fit-148"><a href="#CoxAgnosticSurvival.fit-148"><span class="linenos">148</span></a><span class="sd">        y : structured array (event, time) or array of shape (n_samples, 2)</span>
+</span><span id="CoxAgnosticSurvival.fit-149"><a href="#CoxAgnosticSurvival.fit-149"><span class="linenos">149</span></a><span class="sd">            with columns (time, event).</span>
+</span><span id="CoxAgnosticSurvival.fit-150"><a href="#CoxAgnosticSurvival.fit-150"><span class="linenos">150</span></a>
+</span><span id="CoxAgnosticSurvival.fit-151"><a href="#CoxAgnosticSurvival.fit-151"><span class="linenos">151</span></a><span class="sd">        **kwargs : additional parameters passed to ``obj.fit`` at every</span>
+</span><span id="CoxAgnosticSurvival.fit-152"><a href="#CoxAgnosticSurvival.fit-152"><span class="linenos">152</span></a><span class="sd">            refit (``sample_weight`` excepted: the weights are set by the</span>
+</span><span id="CoxAgnosticSurvival.fit-153"><a href="#CoxAgnosticSurvival.fit-153"><span class="linenos">153</span></a><span class="sd">            Cox likelihood).</span>
+</span><span id="CoxAgnosticSurvival.fit-154"><a href="#CoxAgnosticSurvival.fit-154"><span class="linenos">154</span></a>
+</span><span id="CoxAgnosticSurvival.fit-155"><a href="#CoxAgnosticSurvival.fit-155"><span class="linenos">155</span></a><span class="sd">        Returns</span>
+</span><span id="CoxAgnosticSurvival.fit-156"><a href="#CoxAgnosticSurvival.fit-156"><span class="linenos">156</span></a><span class="sd">        -------</span>
+</span><span id="CoxAgnosticSurvival.fit-157"><a href="#CoxAgnosticSurvival.fit-157"><span class="linenos">157</span></a><span class="sd">        self : object</span>
+</span><span id="CoxAgnosticSurvival.fit-158"><a href="#CoxAgnosticSurvival.fit-158"><span class="linenos">158</span></a><span class="sd">        """</span>
+</span><span id="CoxAgnosticSurvival.fit-159"><a href="#CoxAgnosticSurvival.fit-159"><span class="linenos">159</span></a>        <span class="k">if</span> <span class="s2">"sample_weight"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-160"><a href="#CoxAgnosticSurvival.fit-160"><span class="linenos">160</span></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-161"><a href="#CoxAgnosticSurvival.fit-161"><span class="linenos">161</span></a>                <span class="s2">"sample_weight is set by the Cox likelihood and cannot be passed"</span>
+</span><span id="CoxAgnosticSurvival.fit-162"><a href="#CoxAgnosticSurvival.fit-162"><span class="linenos">162</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-163"><a href="#CoxAgnosticSurvival.fit-163"><span class="linenos">163</span></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">check_array</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-164"><a href="#CoxAgnosticSurvival.fit-164"><span class="linenos">164</span></a>        <span class="n">time</span><span class="p">,</span> <span class="n">event</span> <span class="o">=</span> <span class="n">check_survival_target</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-165"><a href="#CoxAgnosticSurvival.fit-165"><span class="linenos">165</span></a>        <span class="n">regressor_template</span> <span class="o">=</span> <span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj</span>
+</span><span id="CoxAgnosticSurvival.fit-166"><a href="#CoxAgnosticSurvival.fit-166"><span class="linenos">166</span></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-167"><a href="#CoxAgnosticSurvival.fit-167"><span class="linenos">167</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"noise_variance"</span>
+</span><span id="CoxAgnosticSurvival.fit-168"><a href="#CoxAgnosticSurvival.fit-168"><span class="linenos">168</span></a>        <span class="k">elif</span> <span class="n">_accepts_sample_weight</span><span class="p">(</span><span class="n">regressor_template</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival.fit-169"><a href="#CoxAgnosticSurvival.fit-169"><span class="linenos">169</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"sample_weight"</span>
+</span><span id="CoxAgnosticSurvival.fit-170"><a href="#CoxAgnosticSurvival.fit-170"><span class="linenos">170</span></a>        <span class="k">else</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-171"><a href="#CoxAgnosticSurvival.fit-171"><span class="linenos">171</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">=</span> <span class="s2">"none"</span>
+</span><span id="CoxAgnosticSurvival.fit-172"><a href="#CoxAgnosticSurvival.fit-172"><span class="linenos">172</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">uses_sample_weight_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">!=</span> <span class="s2">"none"</span>
+</span><span id="CoxAgnosticSurvival.fit-173"><a href="#CoxAgnosticSurvival.fit-173"><span class="linenos">173</span></a>        <span class="n">likelihood</span> <span class="o">=</span> <span class="n">CoxPartialLikelihood</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-174"><a href="#CoxAgnosticSurvival.fit-174"><span class="linenos">174</span></a>
+</span><span id="CoxAgnosticSurvival.fit-175"><a href="#CoxAgnosticSurvival.fit-175"><span class="linenos">175</span></a>        <span class="n">risk_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># start from the null model</span>
+</span><span id="CoxAgnosticSurvival.fit-176"><a href="#CoxAgnosticSurvival.fit-176"><span class="linenos">176</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">False</span>
+</span><span id="CoxAgnosticSurvival.fit-177"><a href="#CoxAgnosticSurvival.fit-177"><span class="linenos">177</span></a>        <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival.fit-178"><a href="#CoxAgnosticSurvival.fit-178"><span class="linenos">178</span></a>            <span class="n">gradient</span> <span class="o">=</span> <span class="n">likelihood</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-179"><a href="#CoxAgnosticSurvival.fit-179"><span class="linenos">179</span></a>            <span class="n">regressor</span> <span class="o">=</span> <span class="n">clone</span><span class="p">(</span><span class="n">regressor_template</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-180"><a href="#CoxAgnosticSurvival.fit-180"><span class="linenos">180</span></a>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_sample_weight_</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-181"><a href="#CoxAgnosticSurvival.fit-181"><span class="linenos">181</span></a>                <span class="n">weights</span> <span class="o">=</span> <span class="n">likelihood</span><span class="o">.</span><span class="n">negative_hessian_diagonal</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-182"><a href="#CoxAgnosticSurvival.fit-182"><span class="linenos">182</span></a>                <span class="n">is_informative</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">&gt;</span> <span class="mf">1e-12</span>
+</span><span id="CoxAgnosticSurvival.fit-183"><a href="#CoxAgnosticSurvival.fit-183"><span class="linenos">183</span></a>                <span class="c1"># diagonal Newton offset g / w (0 where w = 0, where g = 0 too)</span>
+</span><span id="CoxAgnosticSurvival.fit-184"><a href="#CoxAgnosticSurvival.fit-184"><span class="linenos">184</span></a>                <span class="n">working_offset</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-185"><a href="#CoxAgnosticSurvival.fit-185"><span class="linenos">185</span></a>                    <span class="n">is_informative</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-186"><a href="#CoxAgnosticSurvival.fit-186"><span class="linenos">186</span></a>                    <span class="n">gradient</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_informative</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+</span><span id="CoxAgnosticSurvival.fit-187"><a href="#CoxAgnosticSurvival.fit-187"><span class="linenos">187</span></a>                    <span class="mf">0.0</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-188"><a href="#CoxAgnosticSurvival.fit-188"><span class="linenos">188</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-189"><a href="#CoxAgnosticSurvival.fit-189"><span class="linenos">189</span></a>                <span class="c1"># target f + eta * g / w with weights w / eta: same fixed point for any eta</span>
+</span><span id="CoxAgnosticSurvival.fit-190"><a href="#CoxAgnosticSurvival.fit-190"><span class="linenos">190</span></a>                <span class="n">sample_weight</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span>
+</span><span id="CoxAgnosticSurvival.fit-191"><a href="#CoxAgnosticSurvival.fit-191"><span class="linenos">191</span></a>                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">weighting_</span> <span class="o">==</span> <span class="s2">"noise_variance"</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-192"><a href="#CoxAgnosticSurvival.fit-192"><span class="linenos">192</span></a>                    <span class="c1"># w as noise variances 1 / w; uninformative points get huge noise</span>
+</span><span id="CoxAgnosticSurvival.fit-193"><a href="#CoxAgnosticSurvival.fit-193"><span class="linenos">193</span></a>                    <span class="n">regressor</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-194"><a href="#CoxAgnosticSurvival.fit-194"><span class="linenos">194</span></a>                        <span class="o">**</span><span class="p">{</span>
+</span><span id="CoxAgnosticSurvival.fit-195"><a href="#CoxAgnosticSurvival.fit-195"><span class="linenos">195</span></a>                            <span class="bp">self</span><span class="o">.</span><span class="n">sample_weight_as</span><span class="p">:</span> <span class="mf">1.0</span>
+</span><span id="CoxAgnosticSurvival.fit-196"><a href="#CoxAgnosticSurvival.fit-196"><span class="linenos">196</span></a>                            <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">sample_weight</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-197"><a href="#CoxAgnosticSurvival.fit-197"><span class="linenos">197</span></a>                        <span class="p">}</span>
+</span><span id="CoxAgnosticSurvival.fit-198"><a href="#CoxAgnosticSurvival.fit-198"><span class="linenos">198</span></a>                    <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-199"><a href="#CoxAgnosticSurvival.fit-199"><span class="linenos">199</span></a>                    <span class="n">sample_weight</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="CoxAgnosticSurvival.fit-200"><a href="#CoxAgnosticSurvival.fit-200"><span class="linenos">200</span></a>            <span class="k">else</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-201"><a href="#CoxAgnosticSurvival.fit-201"><span class="linenos">201</span></a>                <span class="n">working_offset</span><span class="p">,</span> <span class="n">sample_weight</span> <span class="o">=</span> <span class="n">gradient</span><span class="p">,</span> <span class="kc">None</span>
+</span><span id="CoxAgnosticSurvival.fit-202"><a href="#CoxAgnosticSurvival.fit-202"><span class="linenos">202</span></a>
+</span><span id="CoxAgnosticSurvival.fit-203"><a href="#CoxAgnosticSurvival.fit-203"><span class="linenos">203</span></a>            <span class="n">_fit_regressor</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-204"><a href="#CoxAgnosticSurvival.fit-204"><span class="linenos">204</span></a>                <span class="n">regressor</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-205"><a href="#CoxAgnosticSurvival.fit-205"><span class="linenos">205</span></a>                <span class="n">X</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-206"><a href="#CoxAgnosticSurvival.fit-206"><span class="linenos">206</span></a>                <span class="n">risk_scores</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">*</span> <span class="n">working_offset</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-207"><a href="#CoxAgnosticSurvival.fit-207"><span class="linenos">207</span></a>                <span class="n">sample_weight</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-208"><a href="#CoxAgnosticSurvival.fit-208"><span class="linenos">208</span></a>                <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-209"><a href="#CoxAgnosticSurvival.fit-209"><span class="linenos">209</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-210"><a href="#CoxAgnosticSurvival.fit-210"><span class="linenos">210</span></a>            <span class="n">new_risk_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-211"><a href="#CoxAgnosticSurvival.fit-211"><span class="linenos">211</span></a>                <span class="n">regressor</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
+</span><span id="CoxAgnosticSurvival.fit-212"><a href="#CoxAgnosticSurvival.fit-212"><span class="linenos">212</span></a>            <span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</span><span id="CoxAgnosticSurvival.fit-213"><a href="#CoxAgnosticSurvival.fit-213"><span class="linenos">213</span></a>            <span class="c1"># f is identified up to a constant: compare centred scores</span>
+</span><span id="CoxAgnosticSurvival.fit-214"><a href="#CoxAgnosticSurvival.fit-214"><span class="linenos">214</span></a>            <span class="n">change</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-215"><a href="#CoxAgnosticSurvival.fit-215"><span class="linenos">215</span></a>                <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-216"><a href="#CoxAgnosticSurvival.fit-216"><span class="linenos">216</span></a>                    <span class="p">(</span><span class="n">new_risk_scores</span> <span class="o">-</span> <span class="n">new_risk_scores</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</span><span id="CoxAgnosticSurvival.fit-217"><a href="#CoxAgnosticSurvival.fit-217"><span class="linenos">217</span></a>                    <span class="o">-</span> <span class="p">(</span><span class="n">risk_scores</span> <span class="o">-</span> <span class="n">risk_scores</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</span><span id="CoxAgnosticSurvival.fit-218"><a href="#CoxAgnosticSurvival.fit-218"><span class="linenos">218</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-219"><a href="#CoxAgnosticSurvival.fit-219"><span class="linenos">219</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-220"><a href="#CoxAgnosticSurvival.fit-220"><span class="linenos">220</span></a>            <span class="n">risk_scores</span> <span class="o">=</span> <span class="n">new_risk_scores</span>
+</span><span id="CoxAgnosticSurvival.fit-221"><a href="#CoxAgnosticSurvival.fit-221"><span class="linenos">221</span></a>            <span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">likelihood</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">))</span>
+</span><span id="CoxAgnosticSurvival.fit-222"><a href="#CoxAgnosticSurvival.fit-222"><span class="linenos">222</span></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_likelihood_</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]):</span>
+</span><span id="CoxAgnosticSurvival.fit-223"><a href="#CoxAgnosticSurvival.fit-223"><span class="linenos">223</span></a>                <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-224"><a href="#CoxAgnosticSurvival.fit-224"><span class="linenos">224</span></a>                    <span class="s2">"risk scores diverged: decrease step_size"</span>
+</span><span id="CoxAgnosticSurvival.fit-225"><a href="#CoxAgnosticSurvival.fit-225"><span class="linenos">225</span></a>                <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-226"><a href="#CoxAgnosticSurvival.fit-226"><span class="linenos">226</span></a>            <span class="k">if</span> <span class="n">change</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">risk_scores</span><span class="p">))):</span>
+</span><span id="CoxAgnosticSurvival.fit-227"><a href="#CoxAgnosticSurvival.fit-227"><span class="linenos">227</span></a>                <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="CoxAgnosticSurvival.fit-228"><a href="#CoxAgnosticSurvival.fit-228"><span class="linenos">228</span></a>                <span class="k">break</span>
+</span><span id="CoxAgnosticSurvival.fit-229"><a href="#CoxAgnosticSurvival.fit-229"><span class="linenos">229</span></a>
+</span><span id="CoxAgnosticSurvival.fit-230"><a href="#CoxAgnosticSurvival.fit-230"><span class="linenos">230</span></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">converged_</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.fit-231"><a href="#CoxAgnosticSurvival.fit-231"><span class="linenos">231</span></a>            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span id="CoxAgnosticSurvival.fit-232"><a href="#CoxAgnosticSurvival.fit-232"><span class="linenos">232</span></a>                <span class="sa">f</span><span class="s2">"no convergence after </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="si">}</span><span class="s2"> refits; increase max_iter, "</span>
+</span><span id="CoxAgnosticSurvival.fit-233"><a href="#CoxAgnosticSurvival.fit-233"><span class="linenos">233</span></a>                <span class="s2">"regularise obj, or decrease step_size"</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-234"><a href="#CoxAgnosticSurvival.fit-234"><span class="linenos">234</span></a>                <span class="n">ConvergenceWarning</span><span class="p">,</span>
+</span><span id="CoxAgnosticSurvival.fit-235"><a href="#CoxAgnosticSurvival.fit-235"><span class="linenos">235</span></a>            <span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.fit-236"><a href="#CoxAgnosticSurvival.fit-236"><span class="linenos">236</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_</span> <span class="o">=</span> <span class="n">regressor</span>
+</span><span id="CoxAgnosticSurvival.fit-237"><a href="#CoxAgnosticSurvival.fit-237"><span class="linenos">237</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">n_iter_</span> <span class="o">=</span> <span class="n">iteration</span>
+</span><span id="CoxAgnosticSurvival.fit-238"><a href="#CoxAgnosticSurvival.fit-238"><span class="linenos">238</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">n_features_in_</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="CoxAgnosticSurvival.fit-239"><a href="#CoxAgnosticSurvival.fit-239"><span class="linenos">239</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_baseline_hazard</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="p">,</span> <span class="n">risk_scores</span><span class="p">)</span>
+</span></pre></div>
+
+
+            <div class="docstring"><p>Iterate refits of obj until the risk scores stop changing.</p>
+
+<h2 id="parameters">Parameters</h2>
+
+<p>X : array-like of shape (n_samples, n_features)</p>
+
+<p>y : structured array (event, time) or array of shape (n_samples, 2)
+    with columns (time, event).</p>
+
+<p>**kwargs : additional parameters passed to <code>obj.fit</code> at every
+    refit (<code>sample_weight</code> excepted: the weights are set by the
+    Cox likelihood).</p>
+
+<h2 id="returns">Returns</h2>
+
+<p>self : object</p>
+</div>
+
+
+                            </div>
+                            <div id="CoxAgnosticSurvival.predict" class="classattr">
+                                        <input id="CoxAgnosticSurvival.predict-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
+<div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">predict</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">X</span>, </span><span class="param"><span class="o">**</span><span class="n">kwargs</span></span><span class="return-annotation">):</span></span>
+
+                <label class="view-source-button" for="CoxAgnosticSurvival.predict-view-source"><span>View Source</span></label>
+
+    </div>
+    <a class="headerlink" href="#CoxAgnosticSurvival.predict"></a>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="CoxAgnosticSurvival.predict-241"><a href="#CoxAgnosticSurvival.predict-241"><span class="linenos">241</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="CoxAgnosticSurvival.predict-242"><a href="#CoxAgnosticSurvival.predict-242"><span class="linenos">242</span></a><span class="w">        </span><span class="sd">"""Predicted log relative hazards obj_.predict(X).</span>
+</span><span id="CoxAgnosticSurvival.predict-243"><a href="#CoxAgnosticSurvival.predict-243"><span class="linenos">243</span></a>
+</span><span id="CoxAgnosticSurvival.predict-244"><a href="#CoxAgnosticSurvival.predict-244"><span class="linenos">244</span></a><span class="sd">        Parameters</span>
+</span><span id="CoxAgnosticSurvival.predict-245"><a href="#CoxAgnosticSurvival.predict-245"><span class="linenos">245</span></a><span class="sd">        ----------</span>
+</span><span id="CoxAgnosticSurvival.predict-246"><a href="#CoxAgnosticSurvival.predict-246"><span class="linenos">246</span></a><span class="sd">        X : array-like of shape (n_samples, n_features)</span>
+</span><span id="CoxAgnosticSurvival.predict-247"><a href="#CoxAgnosticSurvival.predict-247"><span class="linenos">247</span></a>
+</span><span id="CoxAgnosticSurvival.predict-248"><a href="#CoxAgnosticSurvival.predict-248"><span class="linenos">248</span></a><span class="sd">        **kwargs : additional parameters passed to ``obj_.predict``, e.g.</span>
+</span><span id="CoxAgnosticSurvival.predict-249"><a href="#CoxAgnosticSurvival.predict-249"><span class="linenos">249</span></a><span class="sd">            ``return_std=True`` for BayesianRidge, ARDRegression,</span>
+</span><span id="CoxAgnosticSurvival.predict-250"><a href="#CoxAgnosticSurvival.predict-250"><span class="linenos">250</span></a><span class="sd">            GaussianProcessRegressor or nnetsauce's CustomRegressor.</span>
+</span><span id="CoxAgnosticSurvival.predict-251"><a href="#CoxAgnosticSurvival.predict-251"><span class="linenos">251</span></a>
+</span><span id="CoxAgnosticSurvival.predict-252"><a href="#CoxAgnosticSurvival.predict-252"><span class="linenos">252</span></a><span class="sd">        Returns</span>
+</span><span id="CoxAgnosticSurvival.predict-253"><a href="#CoxAgnosticSurvival.predict-253"><span class="linenos">253</span></a><span class="sd">        -------</span>
+</span><span id="CoxAgnosticSurvival.predict-254"><a href="#CoxAgnosticSurvival.predict-254"><span class="linenos">254</span></a><span class="sd">        risk_scores : ndarray of shape (n_samples,)</span>
+</span><span id="CoxAgnosticSurvival.predict-255"><a href="#CoxAgnosticSurvival.predict-255"><span class="linenos">255</span></a><span class="sd">            Without kwargs.</span>
+</span><span id="CoxAgnosticSurvival.predict-256"><a href="#CoxAgnosticSurvival.predict-256"><span class="linenos">256</span></a>
+</span><span id="CoxAgnosticSurvival.predict-257"><a href="#CoxAgnosticSurvival.predict-257"><span class="linenos">257</span></a><span class="sd">        prediction : whatever ``obj_.predict(X, **kwargs)`` returns</span>
+</span><span id="CoxAgnosticSurvival.predict-258"><a href="#CoxAgnosticSurvival.predict-258"><span class="linenos">258</span></a><span class="sd">            With kwargs, e.g. a tuple (mean, std); all on the log relative</span>
+</span><span id="CoxAgnosticSurvival.predict-259"><a href="#CoxAgnosticSurvival.predict-259"><span class="linenos">259</span></a><span class="sd">            hazard scale. The std is obj's own uncertainty for its last</span>
+</span><span id="CoxAgnosticSurvival.predict-260"><a href="#CoxAgnosticSurvival.predict-260"><span class="linenos">260</span></a><span class="sd">            weighted fit: a Laplace standard deviation (diagonal Hessian)</span>
+</span><span id="CoxAgnosticSurvival.predict-261"><a href="#CoxAgnosticSurvival.predict-261"><span class="linenos">261</span></a><span class="sd">            when the weights are exact precisions, as with</span>
+</span><span id="CoxAgnosticSurvival.predict-262"><a href="#CoxAgnosticSurvival.predict-262"><span class="linenos">262</span></a><span class="sd">            GaussianProcessRegressor and sample_weight_as="alpha".</span>
+</span><span id="CoxAgnosticSurvival.predict-263"><a href="#CoxAgnosticSurvival.predict-263"><span class="linenos">263</span></a><span class="sd">        """</span>
+</span><span id="CoxAgnosticSurvival.predict-264"><a href="#CoxAgnosticSurvival.predict-264"><span class="linenos">264</span></a>        <span class="n">check_is_fitted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"obj_"</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.predict-265"><a href="#CoxAgnosticSurvival.predict-265"><span class="linenos">265</span></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">check_array</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.predict-266"><a href="#CoxAgnosticSurvival.predict-266"><span class="linenos">266</span></a>        <span class="k">if</span> <span class="n">kwargs</span><span class="p">:</span>
+</span><span id="CoxAgnosticSurvival.predict-267"><a href="#CoxAgnosticSurvival.predict-267"><span class="linenos">267</span></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="CoxAgnosticSurvival.predict-268"><a href="#CoxAgnosticSurvival.predict-268"><span class="linenos">268</span></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</span></pre></div>
+
+
+            <div class="docstring"><p>Predicted log relative hazards obj_.predict(X).</p>
+
+<h2 id="parameters">Parameters</h2>
+
+<p>X : array-like of shape (n_samples, n_features)</p>
+
+<p>**kwargs : additional parameters passed to <code>obj_.predict</code>, e.g.
+    <code>return_std=True</code> for BayesianRidge, ARDRegression,
+    GaussianProcessRegressor or nnetsauce's CustomRegressor.</p>
+
+<h2 id="returns">Returns</h2>
+
+<p>risk_scores : ndarray of shape (n_samples,)
+    Without kwargs.</p>
+
+<p>prediction : whatever <code>obj_.predict(X, **kwargs)</code> returns
+    With kwargs, e.g. a tuple (mean, std); all on the log relative
+    hazard scale. The std is obj's own uncertainty for its last
+    weighted fit: a Laplace standard deviation (diagonal Hessian)
+    when the weights are exact precisions, as with
+    GaussianProcessRegressor and sample_weight_as="alpha".</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="#CoxSurvivalMixin">CoxSurvivalMixin</a></dt>
+                                <dd id="CoxAgnosticSurvival.predict_cumulative_hazard_function" class="function"><a href="#CoxSurvivalMixin.predict_cumulative_hazard_function">predict_cumulative_hazard_function</a></dd>
+                <dd id="CoxAgnosticSurvival.predict_survival_function" class="function"><a href="#CoxSurvivalMixin.predict_survival_function">predict_survival_function</a></dd>
+                <dd id="CoxAgnosticSurvival.score" class="function"><a href="#CoxSurvivalMixin.score">score</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
                 <section id="CoxPartialLikelihood">
                             <input id="CoxPartialLikelihood-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
 <div class="attr class">
